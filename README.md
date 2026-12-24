@@ -4,8 +4,9 @@ A customizable, interactive browser overlay for **OBS Studio** designed for *Pha
 
 ---
 
-<img width="583" height="765" alt="Screenshot 2026-12-24 214648" src="https://github.com/user-attachments/assets/4205377b-9b0e-4184-aa6f-5a278549ccdb" />
-
+| Tracker View | Settings Menu Open |
+| :---: | :---: |
+| <img width="312" height="764" alt="Screenshot 2026-12-24 215108" src="https://github.com/user-attachments/assets/098574a0-bba5-40ff-89eb-8c9cadcc8578" /> | <img width="583" height="765" alt="Screenshot 2026-12-24 214648" src="https://github.com/user-attachments/assets/4205377b-9b0e-4184-aa6f-5a278549ccdb" /> |
 
 ## ✨ Features / Funktionen
 
