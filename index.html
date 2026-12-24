@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<style>
+  :root {
+    --accent-color: #ff4d4d;
+    --border-color: #8a0303;
+    --done-color: #66ff66;
+    --bg-alpha: 0.85;
+    --text-align: left;
+  }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: transparent;
+    color: white;
+    margin: 0;
+    padding: 15px;
+    user-select: none;
+  }
+  .container {
+    background: rgba(15, 15, 20, var(--bg-alpha));
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    padding: 12px 18px;
+    width: 270px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    transition: width 0.2s ease;
+  }
+  .container.wide { width: 540px; }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255,255,255,0.25);
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+  }
+  h2 {
+    margin: 0;
+    font-size: 17px;
+    color: var(--accent-color);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
+  }
+  .gear-btn { background: none; border: none; color: #ccc; font-size: 16px; cursor: pointer; }
+  .gear-btn:hover { color: white; }
+  .main-content { display: flex; gap: 16px; align-items: flex-start; }
+  .tracker-col { width: 270px; flex-shrink: 0; }
+  .streak-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255,255,255,0.08);
+    border-radius: 5px;
+    padding: 6px 10px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.9);
+  }
+  .streak-controls { display: flex; align-items: center; gap: 6px; }
+  .streak-controls button {
+    background: rgba(255,255,255,0.15);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 3px;
+    width: 22px;
+    height: 22px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  .streak-num { font-weight: bold; color: var(--done-color); font-size: 15px; min-width: 18px; text-align: center; }
+  .pb-text { font-size: 12px; color: #ccc; }
+  .settings-panel {
+    display: none;
+    background: rgba(10,10,15,0.92);
+    border: 1px solid #555;
+    border-radius: 6px;
+    padding: 10px;
+    font-size: 12px;
+    width: 254px;
+    box-sizing: border-box;
+  }
+  .settings-panel.open { display: block; }
+  .setting-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .setting-row:last-child { margin-bottom: 0; }
+  .btn-group button, .small-btn, select {
+    background: #333;
+    color: white;
+    border: 1px solid #555;
+    border-radius: 3px;
+    padding: 3px 6px;
+    cursor: pointer;
+    font-size: 11px;
+  }
+  .btn-group button.active { background: var(--border-color); border-color: var(--accent-color); }
+  input[type="color"] { border: none; width: 28px; height: 22px; background: none; cursor: pointer; }
+  input[type="range"] { width: 90px; cursor: pointer; }
+  .timer-box { background: rgba(255,255,255,0.08); border-radius: 5px; padding: 6px 8px; margin-bottom: 10px; text-align: center; }
+  .timer-display { font-size: 18px; font-weight: bold; font-family: monospace; color: #fff; margin-bottom: 5px; text-shadow: 1px 1px 3px rgba(0,0,0,0.9); }
+  .timer-display.demon { color: #ff4d4d; }
+  .timer-display.normal { color: #ffcc00; }
+  .timer-display.spirit { color: #66ff66; }
+  .timer-btns { display: flex; gap: 4px; }
+  .timer-btns button {
+    flex: 1;
+    background: rgba(255,255,255,0.15);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 3px;
+    padding: 4px 2px;
+    font-size: 11px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  .timer-btns button:hover { background: rgba(255,255,255,0.3); }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li {
+    padding: 5px 8px;
+    margin: 3px 0;
+    background: rgba(255,255,255,0.08);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    text-align: var(--text-align);
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.9);
+  }
+  li:hover { background: rgba(255,255,255,0.18); }
+  li.done { text-decoration: line-through; color: var(--done-color); background: rgba(255,255,255,0.1); }
+  .reset-btn { margin-top: 10px; width: 100%; padding: 6px; background: var(--border-color); color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+  .reset-btn:hover { filter: brightness(1.2); }
+</style>
+</head>
+<body>
+<div class="container" id="mainContainer">
+  <div class="header">
+    <h2 id="challengeTitle">Nukapoc Challenge</h2>
+    <button class="gear-btn" onclick="toggleSettings()">⚙</button>
+  </div>
+  <div class="main-content">
+    <div class="tracker-col">
+      <div class="streak-bar">
+        <div class="streak-controls">
+          <span id="lblStreak">Streak:</span>
+          <button onclick="changeStreak(-1)">-</button>
+          <span class="streak-num" id="streakVal">0</span>
+          <button onclick="changeStreak(1)">+</button>
+        </div>
+        <div class="pb-text"><span id="lblPB">Rekord:</span> <strong id="pbVal">0</strong></div>
+      </div>
+      <div class="timer-box" id="timerBox">
+        <div class="timer-display" id="timerDisplay">00:00</div>
+        <div class="timer-btns">
+          <button id="btnSmudge" onclick="startSmudge()">Räuchern</button>
+          <button id="btnHunt" onclick="startHunt()">Jagd</button>
+          <button id="btnStop" onclick="stopTimer()">Stopp</button>
+        </div>
+      </div>
+      <ul id="map-list">
+        <li data-id="0">6 Tanglewood Drive</li>
+        <li data-id="1">42 Edgefield Road</li>
+        <li data-id="2">10 Ridgeview Court</li>
+        <li data-id="3">13 Willow Street</li>
+        <li data-id="4">Bleasdale Farmhouse</li>
+        <li data-id="5">Grafton Farmhouse</li>
+        <li data-id="6">Camp Woodwind</li>
+        <li data-id="7">Maple Lodge Campsite</li>
+        <li data-id="8">Point Hope (Restricted)</li>
+        <li data-id="9">Point Hope</li>
+        <li data-id="10">Prison (Restricted)</li>
+        <li data-id="11">Prison</li>
+        <li data-id="12">Brownstone High School (Restricted</li>
+        <li data-id="13">Brownstone High School</li>
+        <li data-id="14">Sunny Meadows (Restricted)</li>
+        <li data-id="15">Sunny Meadows</li>
+        <li data-id="16">Nell's Diner</li>
+      </ul>
+      <button class="reset-btn" id="btnResetAll" onclick="resetAll()">Reset (Tod / Neustart)</button>
+    </div>
+    <div class="settings-panel" id="settings">
+      <div class="setting-row">
+        <span id="lblChallenge">Challenge:</span>
+        <select id="challengeSelect" onchange="setChallenge(this.value)">
+          <option value="Nukapoc Challenge">Nukapoc</option>
+          <option value="Omegapoc Challenge">Omegapoc</option>
+          <option value="Leonapoc Challenge">Leonapoc</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <span id="lblOrder">Reihenfolge:</span>
+        <div class="btn-group">
+          <button id="btnShuffle" onclick="shuffleMaps()">Zufällig</button>
+          <button id="btnDefaultOrder" onclick="resetOrder()">Standard</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <span id="lblTimer">Timer:</span>
+        <button class="small-btn" id="btnToggleTimer" onclick="toggleTimerVisibility()">Ausblenden</button>
+      </div>
+      <div class="setting-row">
+        <span id="lblLang">Sprache:</span>
+        <div class="btn-group">
+          <button id="btnLangDe" onclick="setLanguage('de')">DE</button>
+          <button id="btnLangEn" onclick="setLanguage('en')">EN</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <span id="lblAlign">Textausrichtung:</span>
+        <div class="btn-group">
+          <button id="btnAlignLeft" onclick="setAlign('left')">Links</button>
+          <button id="btnAlignCenter" onclick="setAlign('center')">Mitte</button>
+          <button id="btnAlignRight" onclick="setAlign('right')">Rechts</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <span><span id="lblBg">Hintergrund</span> (<span id="alphaVal">85</span>%):</span>
+        <input type="range" id="alphaSlider" min="0" max="100" value="85" oninput="setAlpha(this.value)">
+      </div>
+      <div class="setting-row">
+        <span id="lblAccent">Titelfarbe:</span>
+        <input type="color" id="accentPicker" value="#ff4d4d" onchange="setColor('--accent-color', this.value)">
+      </div>
+      <div class="setting-row">
+        <span id="lblBorder">Rahmen & Button:</span>
+        <input type="color" id="borderPicker" value="#8a0303" onchange="setColor('--border-color', this.value)">
+      </div>
+      <div class="setting-row">
+        <span id="lblDone">Erledigt / Streak:</span>
+        <input type="color" id="donePicker" value="#66ff66" onchange="setColor('--done-color', this.value)">
+      </div>
+      <div class="setting-row">
+        <span id="lblResetPB">Rekord zurücksetzen:</span>
+        <button class="small-btn" onclick="resetPB()">PB Reset</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  const root = document.documentElement;
+  const listEl = document.getElementById('map-list');
+  const items = Array.from(document.querySelectorAll('#map-list li'));
+  let currentChallenge = 'Nukapoc Challenge', streak = 0, pb = 0, timerVisible = true, timerInt = null, timerSec = 0;
+
+  const langData = {
+    de: { challenge: "Challenge:", order: "Reihenfolge:", shuffle: "Zufällig", defOrder: "Standard", timer: "Timer:", hide: "Ausblenden", show: "Einblenden", smudgeBtn: "Räuchern", huntBtn: "Jagd", stopBtn: "Stopp", huntTag: "Jagd", safeEnd: "Safe Ende", streak: "Streak:", pb: "Rekord:", lang: "Sprache:", align: "Textausrichtung:", l: "Links", c: "Mitte", r: "Rechts", bg: "Hintergrund", accent: "Titelfarbe:", border: "Rahmen & Button:", done: "Erledigt / Streak:", resetPB: "Rekord zurücksetzen:", resetAll: "Reset (Tod / Neustart)" },
+    en: { challenge: "Challenge:", order: "Map Order:", shuffle: "Shuffle", defOrder: "Default", timer: "Timer:", hide: "Hide", show: "Show", smudgeBtn: "Smudge", huntBtn: "Hunt", stopBtn: "Stop", huntTag: "Hunt", safeEnd: "Safe End", streak: "Streak:", pb: "Best (PB):", lang: "Language:", align: "Text Alignment:", l: "Left", c: "Center", r: "Right", bg: "Background", accent: "Title Color:", border: "Border & Button:", done: "Completed / Streak:", resetPB: "Reset Best (PB):", resetAll: "Reset (Death / Restart)" }
+  };
+
+  function getLangObj() { return langData[localStorage.getItem('tracker_lang') || 'de'] || langData.de; }
+  function getKey(name) { return 'tracker_' + currentChallenge + '_' + name; }
+  function applyOrder(arr) { arr.forEach(id => { const el = items.find(i => i.dataset.id === String(id)); if (el) listEl.appendChild(el); }); }
+
+  function shuffleMaps() {
+    const cur = Array.from(listEl.children).map(li => li.dataset.id);
+    for (let i = cur.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cur[i], cur[j]] = [cur[j], cur[i]]; }
+    applyOrder(cur); localStorage.setItem(getKey('order'), JSON.stringify(cur));
+  }
+
+  function resetOrder() { applyOrder(items.map(li => li.dataset.id)); localStorage.removeItem(getKey('order')); }
+
+  function loadChallengeData() {
+    streak = parseInt(localStorage.getItem(getKey('streak')) || '0', 10);
+    pb = parseInt(localStorage.getItem(getKey('pb')) || '0', 10);
+    updateStreakDisplay();
+    const savedOrder = JSON.parse(localStorage.getItem(getKey('order')) || 'null');
+    applyOrder(savedOrder || items.map(li => li.dataset.id));
+    items.forEach(item => item.classList.toggle('done', localStorage.getItem(getKey('map_' + item.dataset.id)) === 'true'));
+  }
+
+  function setChallenge(title) {
+    currentChallenge = title;
+    document.getElementById('challengeTitle').textContent = title;
+    document.getElementById('challengeSelect').value = title;
+    localStorage.setItem('tracker_challenge', title);
+    loadChallengeData();
+  }
+
+  function updateTimerBtnText() {
+    const t = getLangObj();
+    document.getElementById('lblTimer').textContent = t.timer;
+    document.getElementById('btnToggleTimer').textContent = timerVisible ? t.hide : t.show;
+  }
+
+  function toggleTimerVisibility() {
+    timerVisible = !timerVisible;
+    document.getElementById('timerBox').style.display = timerVisible ? 'block' : 'none';
+    localStorage.setItem('tracker_timer_visible', timerVisible);
+    updateTimerBtnText();
+  }
+
+  function setLanguage(lang) {
+    const t = langData[lang] || langData.de;
+    document.getElementById('lblChallenge').textContent = t.challenge;
+    document.getElementById('lblOrder').textContent = t.order;
+    document.getElementById('btnShuffle').textContent = t.shuffle;
+    document.getElementById('btnDefaultOrder').textContent = t.defOrder;
+    document.getElementById('lblStreak').textContent = t.streak;
+    document.getElementById('lblPB').textContent = t.pb;
+    document.getElementById('lblLang').textContent = t.lang;
+    document.getElementById('lblAlign').textContent = t.align;
+    document.getElementById('btnAlignLeft').textContent = t.l;
+    document.getElementById('btnAlignCenter').textContent = t.c;
+    document.getElementById('btnAlignRight').textContent = t.r;
+    document.getElementById('lblBg').textContent = t.bg;
+    document.getElementById('lblAccent').textContent = t.accent;
+    document.getElementById('lblBorder').textContent = t.border;
+    document.getElementById('lblDone').textContent = t.done;
+    document.getElementById('lblResetPB').textContent = t.resetPB;
+    document.getElementById('btnResetAll').textContent = t.resetAll;
+    document.getElementById('btnSmudge').textContent = t.smudgeBtn;
+    document.getElementById('btnHunt').textContent = t.huntBtn;
+    document.getElementById('btnStop').textContent = t.stopBtn;
+    document.getElementById('btnLangDe').classList.toggle('active', lang === 'de');
+    document.getElementById('btnLangEn').classList.toggle('active', lang === 'en');
+    localStorage.setItem('tracker_lang', lang);
+    updateTimerBtnText();
+  }
+
+  function toggleSettings() {
+    document.getElementById('settings').classList.toggle('open');
+    document.getElementById('mainContainer').classList.toggle('wide');
+  }
+
+  function changeStreak(d) {
+    streak = Math.max(0, streak + d);
+    if (streak > pb) { pb = streak; localStorage.setItem(getKey('pb'), pb); }
+    updateStreakDisplay(); localStorage.setItem(getKey('streak'), streak);
+  }
+  function updateStreakDisplay() { document.getElementById('streakVal').textContent = streak; document.getElementById('pbVal').textContent = pb; }
+  function resetPB() { pb = streak; localStorage.setItem(getKey('pb'), pb); updateStreakDisplay(); }
+  function setAlign(a) { root.style.setProperty('--text-align', a); localStorage.setItem('tracker_align', a); }
+  function setAlpha(p) { root.style.setProperty('--bg-alpha', p / 100); document.getElementById('alphaVal').textContent = p; localStorage.setItem('tracker_alpha', p); }
+  function setColor(v, val) { root.style.setProperty(v, val); localStorage.setItem('tracker_' + v, val); }
+
+  function formatTime(s) { return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
+  function startSmudge() {
+    clearInterval(timerInt); timerSec = 0;
+    const d = document.getElementById('timerDisplay'); d.className = 'timer-display demon'; d.textContent = '00:00 (Demon)';
+    timerInt = setInterval(() => {
+      timerSec++; let tag = 'Demon'; d.className = 'timer-display demon';
+      if (timerSec >= 60 && timerSec < 90) { tag = 'Normal'; d.className = 'timer-display normal'; }
+      else if (timerSec >= 90 && timerSec < 180) { tag = 'Spirit'; d.className = 'timer-display spirit'; }
+      else if (timerSec >= 180) { tag = getLangObj().safeEnd; d.className = 'timer-display'; }
+      d.textContent = `${formatTime(timerSec)} (${tag})`;
+    }, 1000);
+  }
+  function startHunt() {
+    clearInterval(timerInt); timerSec = 0;
+    const d = document.getElementById('timerDisplay'); d.className = 'timer-display demon'; d.textContent = `00:00 (${getLangObj().huntTag})`;
+    timerInt = setInterval(() => { timerSec++; d.textContent = `${formatTime(timerSec)} (${getLangObj().huntTag})`; }, 1000);
+  }
+  function stopTimer() { clearInterval(timerInt); const d = document.getElementById('timerDisplay'); d.className = 'timer-display'; d.textContent = '00:00'; }
+
+  window.onload = () => {
+    if (localStorage.getItem('tracker_timer_visible') === 'false') { timerVisible = false; document.getElementById('timerBox').style.display = 'none'; }
+    setLanguage(localStorage.getItem('tracker_lang') || 'de');
+    setChallenge(localStorage.getItem('tracker_challenge') || 'Nukapoc Challenge');
+    if (localStorage.getItem('tracker_align')) setAlign(localStorage.getItem('tracker_align'));
+    if (localStorage.getItem('tracker_alpha') !== null) { setAlpha(localStorage.getItem('tracker_alpha')); document.getElementById('alphaSlider').value = localStorage.getItem('tracker_alpha'); }
+    ['--accent-color', '--border-color', '--done-color'].forEach(v => {
+      const c = localStorage.getItem('tracker_' + v);
+      if (c) {
+        root.style.setProperty(v, c);
+        if (v === '--accent-color') document.getElementById('accentPicker').value = c;
+        if (v === '--border-color') document.getElementById('borderPicker').value = c;
+        if (v === '--done-color') document.getElementById('donePicker').value = c;
+      }
+    });
+  };
+
+  items.forEach(item => item.addEventListener('click', () => {
+    item.classList.toggle('done');
+    localStorage.setItem(getKey('map_' + item.dataset.id), item.classList.contains('done'));
+  }));
+
+  function resetAll() {
+    items.forEach(item => { item.classList.remove('done'); localStorage.removeItem(getKey('map_' + item.dataset.id)); });
+    streak = 0; localStorage.setItem(getKey('streak'), 0); updateStreakDisplay();
+  }
+</script>
+</body>
+</html>
