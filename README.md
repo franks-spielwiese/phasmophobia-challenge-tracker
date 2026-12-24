@@ -19,7 +19,7 @@ A customizable, interactive browser overlay for **OBS Studio** designed for *Pha
 
 1. Open **OBS Studio** and click **+** under **Sources** → select **Browser**.
 2. Paste the GitHub Pages URL into the **URL** field:
-   `https://github.io`
+   `https://franks-spielwiese.github.io/phasmophobia-challenge-tracker/`
 3. Set **Width** to `600` and **Height** to `650`, then click **OK**.
 4. Right-click the Browser source in OBS and select **Interact** (*Interagieren*):
    * Click any map to mark it as completed.
