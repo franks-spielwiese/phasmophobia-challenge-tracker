@@ -4,6 +4,9 @@ A customizable, interactive browser overlay for **OBS Studio** designed for *Pha
 
 ---
 
+<img width="583" height="765" alt="Screenshot 2026-12-24 214648" src="https://github.com/user-attachments/assets/4205377b-9b0e-4184-aa6f-5a278549ccdb" />
+
+
 ## ✨ Features / Funktionen
 
 * **Challenge Selection:** Switch between *Nukapoc*, *Omegapoc*, and *Leonapoc* — each challenge saves its own map progress, current streak, and personal best (PB).
