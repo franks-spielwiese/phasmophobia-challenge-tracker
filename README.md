@@ -1,4 +1,8 @@
 # Phasmophobia Challenge Tracker (OBS Overlay)
+<p>
+  <kbd><b>Version</b></kbd> <kbd>v2.0.0</kbd>
+</p>
+
 
 A customizable, interactive browser overlay for **OBS Studio** designed for *Phasmophobia* apocalypse challenges (**Nukapoc**, **Omegapoc**, **Leonapoc**).
 
