@@ -11,11 +11,12 @@ A customizable, interactive browser overlay for **OBS Studio** designed for *Pha
 ## ✨ Features / Funktionen
 
 * **Challenge Selection:** Switch between *Nukapoc*, *Omegapoc*, and *Leonapoc* — each challenge saves its own map progress, current streak, and personal best (PB).
-* **Map Checklist & Shuffle:** Click maps to cross them off, or randomize the map order with one click.
+* **Map Checklist, Shuffle & Confetti:** Click maps to cross them off with a celebratory confetti effect, or randomize the map order with one click.
+* **Ghost Assignment:** Assign the identified ghost (all 30 ghosts) directly to each map via a dropdown menu (can be toggled on/off).
 * **Built-in Smudge & Hunt Timer:** Color-coded smudge timer (**Red:** Demon `<60s` | **Yellow:** Normal `<90s` | **Green:** Spirit `<180s`) and hunt stopwatch. Can be hidden anytime.
 * **Bilingual UI:** Switch seamlessly between **English (EN)** and **German (DE)**.
-* **Full Customization:** Adjust text alignment (left/center/right), background opacity (`0%–100%`), and custom colors directly inside OBS.
-* **Auto-Save:** All settings, streaks, and records are saved automatically in your OBS browser cache.
+* **Full Customization & Visual Effects:** Choose from different **fonts**, enable a **title glow effect**, adjust text alignment (left/center/right), background opacity (`0%–100%`), and custom colors directly inside OBS.
+* **Auto-Save:** All settings, streaks, assigned ghosts, and records are saved automatically in your OBS browser cache.
 
 ---
 
@@ -24,7 +25,7 @@ A customizable, interactive browser overlay for **OBS Studio** designed for *Pha
 1. Open **OBS Studio** and click **+** under **Sources** → select **Browser**.
 2. Paste the GitHub Pages URL into the **URL** field:
    `https://franks-spielwiese.github.io/phasmophobia-challenge-tracker/`
-3. Set **Width** to `600` and **Height** to `650`, then click **OK**.
+3. Set **Width** to `700` and **Height** to `720`, then click **OK**.
 4. Right-click the Browser source in OBS and select **Interact** (*Interagieren*):
    * Click any map to mark it as completed.
    * Click the **Gear icon (⚙)** in the top right to open the settings menu alongside the tracker.
